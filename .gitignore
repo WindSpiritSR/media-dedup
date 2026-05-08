@@ -1,0 +1,12 @@
+node_modules
+dist
+__pycache__
+
+.vscode/*
+.idea
+.DS_Store
+
+config.json
+models
+cache
+results

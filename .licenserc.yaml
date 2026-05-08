@@ -1,0 +1,28 @@
+header:
+  license:
+    spdx-id: AGPL-3.0-or-later
+
+  paths-ignore:
+    - ".git"
+    - ".github"
+    - "**/.gitignore"
+    - "**/.gitkeep"
+    - "**/.dockerignore"
+    - "**/assets/**"
+    - "eslint.config.ts"
+    - "uno.config.ts"
+    - "vite.config.ts"
+    - "**/*.md"
+    - "**/*.json"
+    - "**/*.yml"
+    - "**/*.yaml"
+    - "**/*.html"
+    - "**/*.txt"
+    - "**/LICENSE"
+    - "cache/**"
+    - "dist/**"
+    - "models/**"
+    - "results/**"
+    - "**/__pycache__/**"
+
+  comment: on-failure
