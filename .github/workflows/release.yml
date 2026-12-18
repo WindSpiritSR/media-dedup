@@ -18,14 +18,17 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: jdx/mise-action@v2
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          install: true
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
 
       - name: Check & Build
         run: |
-          mise run check
-          mise run build
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo build --workspace --release
 
       - name: Generate Changelog
         id: changelog
