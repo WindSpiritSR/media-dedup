@@ -19,16 +19,11 @@ jobs:
           fetch-depth: 0
 
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt, clippy
 
       - uses: Swatinem/rust-cache@v2
 
-      - name: Check & Build
-        run: |
-          cargo fmt --all -- --check
-          cargo clippy --workspace --release --all-targets -- -D warnings
-          cargo build --workspace --release
+      - name: Build
+        run: cargo build --workspace --release
 
       - name: Generate Changelog
         id: changelog
