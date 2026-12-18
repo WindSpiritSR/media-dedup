@@ -134,11 +134,41 @@ fn default_auto_check_update() -> bool {
 
 impl RuntimeSettings {
     pub fn resolve_path(&self, app_root: &Path, path: &Path) -> PathBuf {
-        if path.is_absolute() {
+        let joined = if path.is_absolute() {
             path.to_path_buf()
         } else {
             app_root.join(path)
+        };
+        clean_path(&joined)
+    }
+}
+
+/// Lexically normalizes a path by removing `.` segments, folding `..` where possible,
+/// and unifying platform separators without requiring the path to exist on disk.
+fn clean_path(path: &Path) -> PathBuf {
+    use std::path::Component;
+
+    let mut out = PathBuf::new();
+    for comp in path.components() {
+        match comp {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                if matches!(out.components().next_back(), Some(Component::Normal(_))) {
+                    out.pop();
+                } else if !matches!(
+                    out.components().next_back(),
+                    Some(Component::RootDir | Component::Prefix(_))
+                ) {
+                    out.push(comp);
+                }
+            }
+            other => out.push(other),
         }
+    }
+    if out.as_os_str().is_empty() {
+        PathBuf::from(".")
+    } else {
+        out
     }
 }
 
@@ -164,9 +194,9 @@ impl Default for RuntimeSettings {
             delete_mode: DeleteMode::Trash,
             allow_delete_fallback: false,
             mirror_preset: MirrorPreset::Official,
-            output_dir: PathBuf::from("./results"),
-            cache_dir: PathBuf::from("./cache"),
-            model_dir: PathBuf::from("./models"),
+            output_dir: PathBuf::from("results"),
+            cache_dir: PathBuf::from("cache"),
+            model_dir: PathBuf::from("models"),
             custom_ffmpeg_path: None,
             custom_ffprobe_path: None,
             custom_ort_path: None,
@@ -220,4 +250,23 @@ pub fn save_tasks(tasks: &[SavedTask]) -> Result<(), String> {
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let json = serde_json::to_string_pretty(tasks).map_err(|e| e.to_string())?;
     fs::write(dir.join("tasks.json"), json).map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resolve_path_cleans_cur_and_parent_dirs() {
+        let settings = RuntimeSettings::default();
+        let root = Path::new("D:\\MediaDedup");
+        assert_eq!(
+            settings.resolve_path(root, Path::new("./models")),
+            PathBuf::from("D:\\MediaDedup\\models")
+        );
+        assert_eq!(
+            settings.resolve_path(root, Path::new("sub/../models")),
+            PathBuf::from("D:\\MediaDedup\\models")
+        );
+    }
 }
