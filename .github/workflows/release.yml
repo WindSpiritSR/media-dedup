@@ -1,0 +1,50 @@
+name: Release (Windows)
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    env:
+      DEDUP_APP_VERSION: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: jdx/mise-action@v2
+        with:
+          install: true
+
+      - name: Check & Build
+        run: |
+          mise run check
+          mise run build
+
+      - name: Generate Changelog
+        id: changelog
+        uses: orhun/git-cliff-action@v4
+        with:
+          args: --latest --strip header
+        env:
+          OUTPUT: CHANGELOG_LATEST.md
+
+      - name: Build Windows Installer
+        uses: Minionguyjpro/Inno-Setup-Action@v1.2.2
+        with:
+          path: packaging/windows/installer.iss
+          options: /DAppVersion=${{ github.ref_name }} /DSourceDir=..\..\target\release /DOutputDir=..\..\dist
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: MediaDedup ${{ github.ref_name }}
+          body_path: CHANGELOG_LATEST.md
+          generate_release_notes: true
+          files: dist/MediaDedup-*-windows-x64-setup.exe

@@ -1,0 +1,36 @@
+# Mise configuration for MediaDedup (env & task management)
+
+[tools]
+rust = "stable"
+
+[env]
+RUST_BACKTRACE = "1"
+CARGO_TERM_COLOR = "always"
+
+[tasks.dev]
+description = "Run GPUI desktop app (dedup-app) in debug mode"
+run = "cargo run -p dedup-app"
+
+[tasks.cli]
+description = "Run headless CLI (dedup-cli)"
+run = "cargo run -p dedup-cli --"
+
+[tasks.fmt]
+description = "Check Rust formatting"
+run = "cargo fmt --all -- --check"
+
+[tasks."fmt:fix"]
+description = "Format all Rust code"
+run = "cargo fmt --all"
+
+[tasks.lint]
+description = "Run Clippy across all workspace crates"
+run = "cargo clippy --workspace --all-targets -- -D warnings"
+
+[tasks.check]
+description = "Run format check and clippy lint"
+depends = ["fmt", "lint"]
+
+[tasks.build]
+description = "Build release binaries for dedup-app and dedup-cli"
+run = "cargo build --workspace --release"

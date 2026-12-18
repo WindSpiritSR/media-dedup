@@ -1,0 +1,7 @@
+# Local Cargo configuration for MediaDedup (does not affect global ~/.cargo/config.toml)
+
+[build]
+incremental = true
+
+[net]
+git-fetch-with-cli = true
