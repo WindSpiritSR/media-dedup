@@ -49,14 +49,11 @@ RestartApplications=yes
 UninstallDisplayIcon={app}\{#AppExeName}
 
 [Languages]
-Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
-chinesesimplified.CreateStartMenu=创建开始菜单快捷方式
-english.CreateStartMenu=Create a Start Menu shortcut
-chinesesimplified.CreateDesktop=创建桌面快捷方式
-english.CreateDesktop=Create a desktop shortcut
+CreateStartMenu=创建开始菜单快捷方式 (Create Start Menu shortcut)
+CreateDesktop=创建桌面快捷方式 (Create Desktop shortcut)
 
 [Tasks]
 Name: "startmenu"; Description: "{cm:CreateStartMenu}"; GroupDescription: "{cm:AdditionalIcons}"

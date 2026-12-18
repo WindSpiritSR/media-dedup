@@ -27,7 +27,7 @@ jobs:
       - name: Check & Build
         run: |
           cargo fmt --all -- --check
-          cargo clippy --workspace --all-targets -- -D warnings
+          cargo clippy --workspace --release --all-targets -- -D warnings
           cargo build --workspace --release
 
       - name: Generate Changelog
