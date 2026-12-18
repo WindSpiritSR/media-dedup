@@ -63,6 +63,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktop}"; GroupDescription: "{cm:A
 Name: "{app}\cache"; Permissions: users-modify
 Name: "{app}\models"; Permissions: users-modify
 Name: "{app}\results"; Permissions: users-modify
+Name: "{app}\runtime"; Permissions: users-modify
 
 [Files]
 Source: "{#SourceDir}\{#AppExeName}"; DestDir: "{app}"; Flags: ignoreversion
@@ -71,8 +72,13 @@ Source: "{#SourceDir}\*.dll"; DestDir: "{app}"; Flags: ignoreversion skipifsourc
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"; Tasks: startmenu
-Name: "{group}\卸载 {#AppName}"; Filename: "{uninstallexe}"; Tasks: startmenu
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}\cache"
+Type: filesandordirs; Name: "{app}\models"
+Type: filesandordirs; Name: "{app}\results"
+Type: filesandordirs; Name: "{app}\runtime"
 
 [Run]
 Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(AppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
